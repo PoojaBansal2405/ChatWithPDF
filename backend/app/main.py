@@ -1,7 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-
+from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 from app.core.database import(connect_to_mongodb , 
@@ -28,6 +28,7 @@ async def lifespan(app: FastAPI):
     await connect_to_mongodb(app)
 
     try:
+      
 
         app.state.vector_store = VectorStore(
         collection_name="pdf_documents",
@@ -70,6 +71,17 @@ app = FastAPI(
     title="Chat with PDF",
     description="Your personal AI powered assistant",
     lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(documents_router) 

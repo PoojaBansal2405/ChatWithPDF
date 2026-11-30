@@ -1,4 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
+from fastapi.responses import FileResponse
 
 from app.api.dependencies import get_document_service
 from app.services.document_service import DocumentService
@@ -93,3 +94,27 @@ async def delete_document(notebook_id:str, document_id: str , service: DocumentS
     return{
         "message": "Document deleted successfully",
     }
+
+@router.get("/{document_id}/file")
+async def get_document_file(
+    notebook_id: str,
+    document_id: str,
+    service: DocumentService = Depends(get_document_service)
+):
+    file_path = await service.get_document_file(
+        notebook_id=notebook_id,
+        document_id=document_id
+    )
+
+    if file_path is None:
+        raise HTTPException(
+            status_code=404,
+            detail="PDF file not found."
+        )
+
+    return FileResponse(
+        path=file_path,
+        media_type="application/pdf",
+        filename=file_path.name,
+        content_disposition_type="inline"
+    )

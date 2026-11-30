@@ -9,4 +9,8 @@ faiss-cpu
 chromadb
 langchain-groq
 python-dotenv
+pymongo
+fastapi
+uvicorn
+python-multipart
 

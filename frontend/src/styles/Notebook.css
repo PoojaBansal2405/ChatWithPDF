@@ -1,0 +1,163 @@
+
+.notebook-workspace {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Workspace header */
+.workspace-header {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 0 25px;
+  background: #fff;
+  border-bottom: 1px solid #eeeaf2;
+}
+
+.workspace-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.back-to-dashboard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #898294;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.back-to-dashboard:hover {
+  color: #7866c5;
+}
+
+.breadcrumb-divider {
+  color: #d0cad8;
+}
+
+.current-notebook {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.current-notebook strong {
+  overflow: hidden;
+  color: #393345;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notebook-status-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #8d7acb;
+}
+
+.toggle-sources-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid #e9e4ef;
+  border-radius: 8px;
+  background: white;
+  color: #786b8d;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toggle-sources-btn:hover {
+  background: #f7f4fc;
+  border-color: #d9d0eb;
+}
+
+/* Main workspace panels */
+.workspace-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Responsive */
+@media (max-width: 850px) {
+  .source-panel {
+    width: 260px;
+    min-width: 240px;
+  }
+}
+
+@media (max-width: 650px) {
+  .workspace-header {
+    padding: 0 14px;
+  }
+
+  .workspace-breadcrumb {
+    gap: 8px;
+  }
+
+  .back-to-dashboard span {
+    display: none;
+  }
+
+  .toggle-sources-btn {
+    padding: 9px;
+  }
+
+  .toggle-sources-btn span {
+    display: none;
+  }
+
+  .source-panel {
+    position: absolute;
+    z-index: 5;
+    top: 65px;
+    right: 0;
+    bottom: 0;
+    width: min(310px, 88vw);
+    min-width: 0;
+    box-shadow: -10px 0 30px rgba(40, 30, 60, 0.08);
+  }
+}
+
+
+.pdf-viewer {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.pdf-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.pdf-viewer-header h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.pdf-viewer iframe {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}

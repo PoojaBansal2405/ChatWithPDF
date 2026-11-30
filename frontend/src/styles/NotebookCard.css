@@ -1,0 +1,35 @@
+
+.card-menu-wrapper {
+  position: relative;
+}
+
+.card-dropdown {
+  position: absolute;
+  top: 35px;
+  right: 0;
+  min-width: 165px;
+  background: white;
+  border: 1px solid #eee8f5;
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 8px 24px rgba(40, 30, 60, 0.12);
+  z-index: 10;
+}
+
+.delete-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  color: #d14343;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.delete-option:hover {
+  background: #fff0f0;
+}

@@ -164,3 +164,22 @@ class DocumentService:
         )
 
         return document
+
+    async def get_document_file(self, notebook_id: str, document_id: str):
+        document = await self.get_document_by_id(
+            document_id=document_id,
+            notebook_id=notebook_id
+        )
+
+        if document is None:
+            return None
+
+        file_path = Path(document["file_path"]).resolve()
+
+        if not file_path.is_relative_to(self.upload_dir):
+            return None
+
+        if not file_path.is_file():
+            return None
+
+        return file_path

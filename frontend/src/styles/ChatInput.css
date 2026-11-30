@@ -1,0 +1,52 @@
+
+.chat-input-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #e8e4ef;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(45, 35, 70, 0.04);
+}
+
+.chat-input-form textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: #343142;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 26px;
+  max-height: 120px;
+}
+
+.chat-input-form button {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 11px;
+  background: #8068b8;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chat-input-form button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chat-input-form button:not(:disabled):hover {
+  background: #6e56a6;
+}
+
+.chat-input-form textarea:disabled {
+  cursor: not-allowed;
+}

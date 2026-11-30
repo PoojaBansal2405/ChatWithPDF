@@ -6,8 +6,9 @@ from starlette.concurrency import run_in_threadpool
 
 class NotebookService:
 
-    def __init__(self, db):
+    def __init__(self, db, vector_store):
         self.db = db
+        self.vector_store = vector_store
         self.collection = self.db["notebooks"]
         self.documents_collection = db["documents"]
         self.messages_collection = db["messages"]
@@ -54,7 +55,7 @@ class NotebookService:
         # delete all notebook chunks from chromadb
         await run_in_threadpool(
             self.vector_store.delete_notebook,
-            notebook
+            notebook_id
         )
 
         #delete uploaded pdf folders

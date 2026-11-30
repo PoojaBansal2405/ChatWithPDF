@@ -18,7 +18,17 @@ class ChatService:
         if notebook is None:
             raise ValueError("Notebook not found.")
 
-        #store user's qiestion in mongoDB
+        # Fetch previous conversation history
+        cursor = self.messages_collection.find(
+            {"notebook_id": notebook_id},
+            {"_id": 0, "role": 1 , "content": 1}
+        ).sort("timestamp", 1)
+
+        chat_history = await cursor.to_list(length=None)
+
+        
+
+        #store user's question in mongoDB
         user_message = {
             "notebook_id": notebook_id,
             "role": "user",
@@ -33,6 +43,7 @@ class ChatService:
             self.rag_pipeline.query,
             question=question,
             notebook_id=notebook_id,
+            chat_history=chat_history,
             top_k=5,
             min_score=0.2,
             stream=False,
@@ -40,7 +51,8 @@ class ChatService:
         )
 
         answer = result["answer"]
-
+        sources = result.get("sources", [])
+       
         # store answer in mongodb
         assistant_message = {
             "notebook_id": notebook_id,
@@ -53,7 +65,8 @@ class ChatService:
         return{
             "notebook_id": notebook_id,
             "question":question,
-            "answer": answer
+            "answer": answer,
+            "sources": result.get("sources", [])
         }
 
     async def get_chat_history(self, notebook_id: str):
