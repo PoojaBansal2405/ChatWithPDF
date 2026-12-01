@@ -2,23 +2,11 @@
 from typing import List, Dict, Any
 import os
 
-from dotenv import load_dotenv
-from langchain_groq import ChatGroq
+
 
 from src.retriever import RAGRetriever
 
 
-load_dotenv()
-
-# Initialize Groq LLM
-api_key = os.getenv("groq_api_key")
-
-llm = ChatGroq(
-    groq_api_key=api_key,
-    model_name="openai/gpt-oss-120b",
-    temperature=0.1,
-    max_tokens=1024
-)
 
 
 class AdvancedRAGPipeline:

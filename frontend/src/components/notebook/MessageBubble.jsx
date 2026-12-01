@@ -1,9 +1,44 @@
 
 import { UserRound, Brain, FileText, ExternalLink } from "lucide-react";
+import MarkdownRenderer from "./MarkdownRenderer";
 import "../../styles/MessageBubble.css";
 
 const MessageBubble = ({ message, onSourceClick }) => {
   const isUser = message.role === "user";
+
+  const groupedSources = Object.values(
+    (message.sources || []).reduce((groups, source) => {
+      const key = source.document_id || source.source;
+
+      if (!groups[key]) {
+        groups[key] = {
+          ...source,
+          pages: new Set()
+        };
+      }
+
+      const page = Number(source.page);
+
+      if (Number.isFinite(page)) {
+        groups[key].pages.add(page);
+      }
+
+      return groups;
+    }, {})
+  );
+
+  const handlePageClick = (source, page) => {
+    console.log("Clicked grouped source:", {
+      document_id: source.document_id,
+      source: source.source,
+      page
+    });
+
+    onSourceClick?.({
+      ...source,
+      page
+    });
+  };
 
   return (
     <div className={`message-row ${isUser ? "user-row" : "assistant-row"}`}>
@@ -17,37 +52,57 @@ const MessageBubble = ({ message, onSourceClick }) => {
         </span>
 
         <div className="message-bubble">
-          {message.content}
+          {isUser ? (
+            message.content
+          ) : (
+            <div className="markdown-content">
+            <MarkdownRenderer content={message.content} />
+            </div>
+          )}
         </div>
 
-         {!isUser && message.sources?.length > 0 && (
+        {!isUser && groupedSources.length > 0 && (
           <div className="message-sources">
             <span className="sources-heading">
-              Sources ({message.sources.length})
+              Sources ({groupedSources.length})
             </span>
 
             <div className="sources-list">
-              {message.sources.map((source, index) => (
-                <button
-                  key={`${source.source}-${source.page}-${index}`}
-                  className="source-item"
-                  onClick={() => onSourceClick?.(source)}
-                >
-                  <FileText size={15} />
+              {groupedSources.map((source, index) => {
+                const pages = [...source.pages].sort((a, b) => a - b);
 
-                  <span className="source-details">
-                    <span className="source-name">
-                      {source.source.split(/[\\/]/).pop()}
+                return (
+                  <div
+                    key={source.document_id || `${source.source}-${index}`}
+                    className="source-item"
+                  >
+                    <FileText size={15} />
+
+                    <span className="source-details">
+                      <span className="source-name">
+                        {source.source?.split(/[\\/]/).pop() || "Unknown PDF"}
+                      </span>
+
+                      <span className="source-page">
+                        Pages:{" "}
+                        {pages.map((page, pageIndex) => (
+                          <button
+                            key={page}
+                            type="button"
+                            onClick={() => handlePageClick(source, page)}
+                            title={`Open ${source.source} at page ${page + 1}`}
+                          >
+                            {page + 1}
+                            {pageIndex < pages.length - 1 ? "," : ""}
+                          </button>
+                        ))}
+                      </span>
                     </span>
 
-                    <span className="source-page">
-                      Page {Number(source.page) + 1}
-                    </span>
-                  </span>
-
-                  <ExternalLink size={13} />
-                </button>
-              ))}
+                    <ExternalLink size={13} />
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -57,3 +112,4 @@ const MessageBubble = ({ message, onSourceClick }) => {
 };
 
 export default MessageBubble;
+

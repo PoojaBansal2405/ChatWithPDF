@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, PanelRightClose } from "lucide-react";
+
+import { ArrowLeft, PanelRightClose, X } from "lucide-react";
 
 import ChatPanel from "../components/notebook/ChatPanel";
 import SourcePanel from "../components/notebook/SourcePanel";
@@ -123,6 +124,9 @@ const Notebook = () => {
 
   const handleSourceClick = async(source) =>{
     try{
+      if (pdfUrl) {
+      URL.revokeObjectURL(pdfUrl);
+    }
       setPdfLoading(true);
       setError("");
 
@@ -137,6 +141,7 @@ const Notebook = () => {
        const url = URL.createObjectURL(pdfBlob);
        setPdfUrl(url);
     }catch (err) {
+   
       setError("Failed to open source PDF.");
       setSelectedPdf(null);
     }finally {
@@ -183,17 +188,21 @@ const Notebook = () => {
         {selectedPdf && (
   <div className="pdf-viewer">
     <div className="pdf-viewer-header">
-      <h3>{selectedPdf.source}</h3>
+      <h3>{selectedPdf.source?.split(/[\\/]/).pop() || "Source PDF"}</h3>
 
       <button
         type="button"
         onClick={() => {
+          if(pdfUrl){
           URL.revokeObjectURL(pdfUrl);
+          }
           setPdfUrl(null);
           setSelectedPdf(null);
         }}
+        aria-label="close PDF viewer"
+        title="close PDF"
       >
-        Close
+        <X size={18}/>
       </button>
     </div>
 
@@ -204,7 +213,7 @@ const Notebook = () => {
         src={`${pdfUrl}#page=${Number(selectedPdf.page) + 1}`}
         title="Source PDF"
         width="100%"
-        height="650px"
+        
       />
     ) : null}
   </div>

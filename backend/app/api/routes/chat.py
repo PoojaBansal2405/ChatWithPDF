@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.api.dependencies import get_chat_service
 from app.services.chat_service import ChatService
 from app.schemas.chat import ChatRequest, ChatResponse, MessageResponse
-
+from app.core.exceptions import NotebookNotFoundError
 router = APIRouter(
     prefix = "/notebooks/{notebook_id}/chat",
     tags=["Chat"]
@@ -24,10 +24,17 @@ chat_service : ChatService = Depends(get_chat_service)
 
         return result
 
+    except NotebookNotFoundError as e:
+        raise HTTPException(
+            status_code=404, 
+            detail=str(e)
+        )
+
     except ValueError as e:
-        if str(e) == "Notebook not found.":
-            raise HTTPException(status_code=404, detail=str(e))
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(
+            status_code=400, 
+            detail=str(e)
+        )
 
 
 @router.get("/", response_model=list[MessageResponse])

@@ -28,7 +28,7 @@ async def upload_document(notebook_id: str, file: UploadFile = File(...), servic
     try:
         content = await file.read(10*1024*1024+1)
 
-        if len(content) > 10*1024*1024+1:
+        if len(content) > 10*1024*1024:
             raise HTTPException(
                 status_code=413,
                 detail="File size exceeds 10 MB limit"

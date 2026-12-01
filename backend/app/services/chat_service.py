@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from starlette.concurrency import run_in_threadpool
+from app.core.exceptions import NotebookNotFoundError
 
 class ChatService:
 
@@ -16,7 +17,7 @@ class ChatService:
         notebook = await self.notebooks_collection.find_one({"notebook_id": notebook_id})
 
         if notebook is None:
-            raise ValueError("Notebook not found.")
+            raise NotebookNotFoundError("Notebook not found.")
 
         # Fetch previous conversation history
         cursor = self.messages_collection.find(
@@ -58,6 +59,7 @@ class ChatService:
             "notebook_id": notebook_id,
             "role":"assistant",
             "content":answer,
+            "sources":sources,
             "timestamp":datetime.now(timezone.utc)
         }
         await self.messages_collection.insert_one(assistant_message)
@@ -75,7 +77,7 @@ class ChatService:
         )
 
         if notebook is None:
-            raise ValueError("Notebook not found")
+            raise NotebookNotFoundError("Notebook not found")
 
         cursor = self.messages_collection.find({"notebook_id": notebook_id},
          {"_id":0 }                          

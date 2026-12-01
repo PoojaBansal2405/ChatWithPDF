@@ -10,6 +10,7 @@ class ChatRequest(BaseModel):
     )
 
 class SourceResponse(BaseModel):
+    document_id: str
     source: str
     page: Any
     score: float
@@ -21,10 +22,11 @@ class ChatResponse(BaseModel):
     notebook_id: str
     question: str
     answer: str
-    sources: List[SourceResponse] = []
+    sources: List[SourceResponse] = Field(default_factory=list)
 
 class MessageResponse(BaseModel):
     notebook_id: str
     role: str
     content: str
     timestamp: datetime
+    sources: List[SourceResponse] = Field(default_factory=list)

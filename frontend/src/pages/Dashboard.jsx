@@ -37,7 +37,17 @@ const Dashboard = () => {
         setError("");
 
         const data = await notebookService.getAllNotebooks();
-        setNotebooks(data);
+
+        // Support both array and { notebooks: [...] } responses
+        const notebookList = Array.isArray(data)
+          ? data
+          : data?.notebooks;
+
+        if (!Array.isArray(notebookList)) {
+          throw new Error("Invalid response received from the server.");
+        }
+
+        setNotebooks(notebookList);
       } catch (err) {
         setError(getApiError(err));
       } finally {
@@ -92,30 +102,31 @@ const Dashboard = () => {
     }
   };
 
+  // Delete a notebook
   const deleteNotebook = async (notebook) => {
-  const confirmed = window.confirm(
-    `Are you sure you want to delete "${notebook.title}"? This will also delete its documents and chat history.`
-  );
-
-  if (!confirmed || deleting) return;
-
-  try {
-    setDeleting(true);
-    setError("");
-
-    await notebookService.deleteNotebook(notebook.notebook_id);
-
-    setNotebooks((previous) =>
-      previous.filter(
-        (item) => item.notebook_id !== notebook.notebook_id
-      )
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${notebook.title}"? This will also delete its documents and chat history.`
     );
-  } catch (err) {
-    setError(getApiError(err));
-  } finally {
-    setDeleting(false);
-  }
-};
+
+    if (!confirmed || deleting) return;
+
+    try {
+      setDeleting(true);
+      setError("");
+
+      await notebookService.deleteNotebook(notebook.notebook_id);
+
+      setNotebooks((previous) =>
+        previous.filter(
+          (item) => item.notebook_id !== notebook.notebook_id
+        )
+      );
+    } catch (err) {
+      setError(getApiError(err));
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const openCreateModal = () => {
     setCreateError("");
@@ -217,7 +228,8 @@ const Dashboard = () => {
                   notebook={{
                     ...notebook,
                     id: notebook.notebook_id,
-                    description: "Your knowledge space. Explore your sources and ideas.",
+                    description:
+                      "Your knowledge space. Explore your sources and ideas.",
                     sources: 0,
                     color: notebookColors[index % notebookColors.length],
                     icon: notebookIcons[index % notebookIcons.length],

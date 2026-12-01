@@ -1,0 +1,3 @@
+class NotebookNotFoundError(Exception):
+    pass
+
