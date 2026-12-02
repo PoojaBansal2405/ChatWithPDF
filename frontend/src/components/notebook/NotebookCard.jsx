@@ -1,10 +1,37 @@
 
-import { useState } from "react";
-import { FileText, ArrowUpRight, MoreHorizontal, Trash2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  FileText,
+  ArrowUpRight,
+  MoreHorizontal,
+  Trash2
+} from "lucide-react";
+
 import "../../styles/NotebookCard.css";
 
 const NotebookCard = ({ notebook, onClick, onDelete }) => {
   const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef(null);
+
+  // Close dropdown when clicking outside it
+  useEffect(() => {
+    if (!showMenu) return;
+
+    const handleClickOutside = (event) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target)
+      ) {
+        setShowMenu(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showMenu]);
 
   const handleDelete = (event) => {
     event.stopPropagation();
@@ -22,7 +49,7 @@ const NotebookCard = ({ notebook, onClick, onDelete }) => {
           {notebook.icon}
         </div>
 
-        <div className="card-menu-wrapper">
+        <div className="card-menu-wrapper" ref={menuRef}>
           <button
             className="card-more"
             aria-label="More notebook options"
@@ -36,7 +63,10 @@ const NotebookCard = ({ notebook, onClick, onDelete }) => {
 
           {showMenu && (
             <div className="card-dropdown">
-              <button className="delete-option" onClick={handleDelete}>
+              <button
+                className="delete-option"
+                onClick={handleDelete}
+              >
                 <Trash2 size={15} />
                 Delete notebook
               </button>
@@ -63,4 +93,3 @@ const NotebookCard = ({ notebook, onClick, onDelete }) => {
 };
 
 export default NotebookCard;
-

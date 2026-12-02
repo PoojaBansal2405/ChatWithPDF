@@ -18,6 +18,14 @@ const chatService = {
 
     return response.data;
   },
+
+  clearChatHistory: async (notebookId) => {
+    const response = await api.delete(
+      `/notebooks/${notebookId}/chat/`
+    );
+
+    return response.data;
+  },
 };
 
 export default chatService;

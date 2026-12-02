@@ -28,17 +28,6 @@ class ChatService:
         chat_history = await cursor.to_list(length=None)
 
         
-
-        #store user's question in mongoDB
-        user_message = {
-            "notebook_id": notebook_id,
-            "role": "user",
-            "content": question,
-            "timestamp": datetime.now(timezone.utc)
-        }
-
-        await self.messages_collection.insert_one(user_message)
-
         #generate answer using rag_poipeline
         result = await run_in_threadpool(
             self.rag_pipeline.query,
@@ -53,6 +42,16 @@ class ChatService:
 
         answer = result["answer"]
         sources = result.get("sources", [])
+
+         #store user's question in mongoDB
+        user_message = {
+            "notebook_id": notebook_id,
+            "role": "user",
+            "content": question,
+            "timestamp": datetime.now(timezone.utc)
+        }
+        
+               
        
         # store answer in mongodb
         assistant_message = {
@@ -62,7 +61,8 @@ class ChatService:
             "sources":sources,
             "timestamp":datetime.now(timezone.utc)
         }
-        await self.messages_collection.insert_one(assistant_message)
+
+        await self.messages_collection.insert_many([user_message, assistant_message])
 
         return{
             "notebook_id": notebook_id,
@@ -86,6 +86,20 @@ class ChatService:
         messages = await cursor.to_list(length=None)
 
         return messages
+
+    async def clear_chat_history(self, notebook_id: str):
+        notebook = await self.notebooks_collection.find_one(
+            {"notebook_id": notebook_id}
+        )
+
+        if notebook is None:
+            raise NotebookNotFoundError("Notebook not found.")
+
+        result = await self.messages_collection.delete_many(
+            {"notebook_id": notebook_id}
+        )
+
+        return {"deleted_count": result.deleted_count}
 
 
 

@@ -589,3 +589,63 @@
     font-size: 36px;
   }
 }
+
+
+
+/* Delete confirmation modal */
+
+.delete-modal-icon {
+  background: #fce8e8;
+  color: #d9534f;
+}
+
+.delete-modal h2 {
+  margin-bottom: 10px;
+}
+
+.delete-modal > p {
+  line-height: 1.6;
+}
+
+.delete-modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.delete-cancel-btn,
+.delete-confirm-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.delete-cancel-btn {
+  background: #f3f1f7;
+  color: #45404f;
+  border: 1px solid #e6e2ed;
+}
+
+.delete-cancel-btn:hover {
+  background: #e9e5ef;
+}
+
+.delete-confirm-btn {
+  background: #dc5555;
+  color: white;
+  border: none;
+}
+
+.delete-confirm-btn:hover {
+  background: #c94343;
+}
+
+.delete-cancel-btn:disabled,
+.delete-confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

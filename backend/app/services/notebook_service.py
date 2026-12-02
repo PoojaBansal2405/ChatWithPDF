@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import shutil
 from pathlib import Path
 from starlette.concurrency import run_in_threadpool
+from app.core.paths import UPLOAD_DIR
 
 class NotebookService:
 
@@ -41,6 +42,10 @@ class NotebookService:
            {"_id": 0}
         )
 
+        notebook["source_count"] = await self.collection.count_documents(
+            {"notebook_id": notebook_id}
+        )
+
         return notebook
 
     async def delete_notebook(self, notebook_id: str):
@@ -59,7 +64,7 @@ class NotebookService:
         )
 
         #delete uploaded pdf folders
-        uploads_root = Path("data/uploads").resolve()
+        uploads_root = UPLOAD_DIR.resolve()
 
         for document in documents:
             file_path = document.get("file_path")

@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from starlette.concurrency import run_in_threadpool
 
 from src.data_loader import load_single_document
+from app.core.paths import UPLOAD_DIR
 
 class DocumentService:
     def __init__(self, db, vector_store, embedding_pipeline):
@@ -19,7 +20,7 @@ class DocumentService:
         self.notebooks_collection = self.db["notebooks"]
 
         #directory for storing uploaded PDFs
-        self.upload_dir = Path("data/uploads").resolve()
+        self.upload_dir = UPLOAD_DIR.resolve()
         self.upload_dir.mkdir(parents=True, exist_ok=True)
 
 
@@ -156,6 +157,17 @@ class DocumentService:
         self.vector_store.delete_document,
         document_id
         )
+
+        document_dir = (self.upload_dir/document_id).resolve()
+
+        if not document_dir.is_relative_to(self.upload_dir):
+            raise ValueError("Invalid document directory.")
+
+        if document_dir.exists():
+            await run_in_threadpool(
+                shutil.rmtree,
+                document_dir
+            )
 
         # delete document record from mongodb
         await self.collection.delete_one(

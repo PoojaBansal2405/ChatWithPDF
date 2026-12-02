@@ -1,4 +1,5 @@
 
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -23,12 +24,12 @@ const Notebook = () => {
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState("");
-  
+
   const [selectedPdf, setSelectedPdf] = useState(null);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [pdfLoading, setPdfLoading] = useState(false);
-  
-  // Fetch notebook details and its existing documents
+
+  // Fetch notebook details and existing documents
   useEffect(() => {
     const fetchNotebookData = async () => {
       try {
@@ -41,8 +42,10 @@ const Notebook = () => {
         ]);
 
         setNotebookTitle(notebook.title);
+
         setSources(
           documentsResponse.documents.map((document) => ({
+            ...document,
             id: document.document_id,
             name: document.filename,
             chunkCount: document.chunk_count
@@ -60,6 +63,15 @@ const Notebook = () => {
     fetchNotebookData();
   }, [notebookId]);
 
+  // Revoke PDF object URL when it changes or component unmounts
+  useEffect(() => {
+    return () => {
+      if (pdfUrl) {
+        URL.revokeObjectURL(pdfUrl);
+      }
+    };
+  }, [pdfUrl]);
+
   // Upload PDFs
   const handleUpload = async (files) => {
     try {
@@ -74,6 +86,7 @@ const Notebook = () => {
 
       setSources(
         response.documents.map((document) => ({
+          ...document,
           id: document.document_id,
           name: document.filename,
           chunkCount: document.chunk_count
@@ -87,8 +100,10 @@ const Notebook = () => {
       // Refresh in case some files uploaded before an error occurred
       try {
         const response = await documentService.getAllDocuments(notebookId);
+
         setSources(
           response.documents.map((document) => ({
+            ...document,
             id: document.document_id,
             name: document.filename,
             chunkCount: document.chunk_count
@@ -113,6 +128,12 @@ const Notebook = () => {
       setSources((previous) =>
         previous.filter((source) => source.id !== documentId)
       );
+
+      // Close PDF viewer if the currently selected document is deleted
+      if (selectedPdf?.document_id === documentId) {
+        setSelectedPdf(null);
+        setPdfUrl(null);
+      }
     } catch (err) {
       setError(
         err.response?.data?.detail || "Failed to delete document."
@@ -122,11 +143,9 @@ const Notebook = () => {
     }
   };
 
-  const handleSourceClick = async(source) =>{
-    try{
-      if (pdfUrl) {
-      URL.revokeObjectURL(pdfUrl);
-    }
+  // Open a source PDF
+  const handleSourceClick = async (source) => {
+    try {
       setPdfLoading(true);
       setError("");
 
@@ -135,20 +154,36 @@ const Notebook = () => {
 
       const pdfBlob = await documentService.getDocumentFile(
         notebookId,
-        source.document_id
+        source.document_id || source.id
       );
-      
-       const url = URL.createObjectURL(pdfBlob);
-       setPdfUrl(url);
-    }catch (err) {
-   
+
+      const url = URL.createObjectURL(pdfBlob);
+      setPdfUrl(url);
+    } catch (err) {
       setError("Failed to open source PDF.");
       setSelectedPdf(null);
-    }finally {
-    setPdfLoading(false);
-
+      setPdfUrl(null);
+    } finally {
+      setPdfLoading(false);
     }
-  }
+  };
+
+  // Close PDF viewer
+  const closePdfViewer = () => {
+    setSelectedPdf(null);
+    setPdfUrl(null);
+  };
+
+  // Validate page number before navigating
+  const pageNumber = Number(selectedPdf?.page);
+
+  const validPage =
+    Number.isInteger(pageNumber) && pageNumber >= 0;
+
+  const pdfViewerUrl =
+    pdfUrl && validPage
+      ? `${pdfUrl}#page=${pageNumber + 1}`
+      : pdfUrl;
 
   return (
     <div className="notebook-workspace">
@@ -184,40 +219,38 @@ const Notebook = () => {
           notebookTitle={notebookTitle}
           onSourceClick={handleSourceClick}
         />
-        
+
         {selectedPdf && (
-  <div className="pdf-viewer">
-    <div className="pdf-viewer-header">
-      <h3>{selectedPdf.source?.split(/[\\/]/).pop() || "Source PDF"}</h3>
+          <div className="pdf-viewer">
+            <div className="pdf-viewer-header">
+              <h3>
+                {selectedPdf.filename ||
+                  selectedPdf.source?.split(/[\\/]/).pop() ||
+                  "Source PDF"}
+              </h3>
 
-      <button
-        type="button"
-        onClick={() => {
-          if(pdfUrl){
-          URL.revokeObjectURL(pdfUrl);
-          }
-          setPdfUrl(null);
-          setSelectedPdf(null);
-        }}
-        aria-label="close PDF viewer"
-        title="close PDF"
-      >
-        <X size={18}/>
-      </button>
-    </div>
+              <button
+                type="button"
+                onClick={closePdfViewer}
+                aria-label="Close PDF viewer"
+                title="Close PDF"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-    {pdfLoading ? (
-      <p>Loading PDF...</p>
-    ) : pdfUrl ? (
-      <iframe
-        src={`${pdfUrl}#page=${Number(selectedPdf.page) + 1}`}
-        title="Source PDF"
-        width="100%"
-        
-      />
-    ) : null}
-  </div>
-)}
+            {pdfLoading ? (
+              <p>Loading PDF...</p>
+            ) : pdfViewerUrl ? (
+              <iframe
+                src={pdfViewerUrl}
+                title="Source PDF"
+                width="100%"
+              />
+            ) : null}
+          </div>
+        )}
+
         {showSources && (
           <SourcePanel
             sources={sources}
@@ -235,4 +268,3 @@ const Notebook = () => {
 };
 
 export default Notebook;
-

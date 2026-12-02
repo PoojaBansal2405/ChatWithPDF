@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, Plus, BookOpen, X } from "lucide-react";
+import { Search, Plus, BookOpen, X, Trash2 } from "lucide-react";
 
 import Sidebar from "../components/layout/Sidebar";
 import NotebookCard from "../components/notebook/NotebookCard";
@@ -18,7 +18,11 @@ const Dashboard = () => {
   const [notebooks, setNotebooks] = useState([]);
   const [search, setSearch] = useState("");
   const [activeView, setActiveView] = useState("all");
+
   const [deleting, setDeleting] = useState(false);
+  const [selectedNotebook, setSelectedNotebook] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+
   const [showModal, setShowModal] = useState(false);
   const [newTitle, setNewTitle] = useState("");
 
@@ -102,32 +106,49 @@ const Dashboard = () => {
     }
   };
 
-  // Delete a notebook
-  const deleteNotebook = async (notebook) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${notebook.title}"? This will also delete its documents and chat history.`
-    );
+  // Open delete confirmation modal
+  const openDeleteModal = (notebook) => {
+    setSelectedNotebook(notebook);
+    setDeleteError("");
+  };
 
-    if (!confirmed || deleting) return;
+  // Close delete confirmation modal
+  const closeDeleteModal = () => {
+    if (deleting) return;
+
+    setSelectedNotebook(null);
+    setDeleteError("");
+  };
+
+  // Delete notebook after confirmation
+  const confirmDeleteNotebook = async () => {
+    if (!selectedNotebook || deleting) return;
 
     try {
       setDeleting(true);
+      setDeleteError("");
       setError("");
 
-      await notebookService.deleteNotebook(notebook.notebook_id);
+      await notebookService.deleteNotebook(
+        selectedNotebook.notebook_id
+      );
 
       setNotebooks((previous) =>
         previous.filter(
-          (item) => item.notebook_id !== notebook.notebook_id
+          (item) =>
+            item.notebook_id !== selectedNotebook.notebook_id
         )
       );
+
+      setSelectedNotebook(null);
     } catch (err) {
-      setError(getApiError(err));
+      setDeleteError(getApiError(err));
     } finally {
       setDeleting(false);
     }
   };
 
+  // Open create notebook modal
   const openCreateModal = () => {
     setCreateError("");
     setNewTitle("");
@@ -230,11 +251,11 @@ const Dashboard = () => {
                     id: notebook.notebook_id,
                     description:
                       "Your knowledge space. Explore your sources and ideas.",
-                    sources: 0,
+                    sources: notebook.source_count ?? 0,
                     color: notebookColors[index % notebookColors.length],
                     icon: notebookIcons[index % notebookIcons.length],
                   }}
-                  onDelete={deleteNotebook}
+                  onDelete={openDeleteModal}
                   onClick={() =>
                     navigate(`/notebook/${notebook.notebook_id}`)
                   }
@@ -276,6 +297,7 @@ const Dashboard = () => {
         </section>
       </main>
 
+      {/* Create Notebook Modal */}
       {showModal && (
         <div
           className="modal-overlay"
@@ -323,6 +345,66 @@ const Dashboard = () => {
               {creating ? "Creating..." : "Create notebook"}
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Delete Notebook Confirmation Modal */}
+      {selectedNotebook && (
+        <div
+          className="modal-overlay"
+          onClick={closeDeleteModal}
+        >
+          <div
+            className="create-modal delete-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="modal-close"
+              disabled={deleting}
+              onClick={closeDeleteModal}
+              aria-label="Close delete confirmation"
+            >
+              <X size={19} />
+            </button>
+
+            <div className="modal-icon delete-modal-icon">
+              <Trash2 size={23} />
+            </div>
+
+            <h2>Delete notebook?</h2>
+
+            <p>
+              Are you sure you want to delete{" "}
+              <strong>{selectedNotebook.title}</strong>?
+              This will also delete its documents and chat history.
+              This action cannot be undone.
+            </p>
+
+            {deleteError && (
+              <p className="error-message">{deleteError}</p>
+            )}
+
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="delete-cancel-btn"
+                disabled={deleting}
+                onClick={closeDeleteModal}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="delete-confirm-btn"
+                disabled={deleting}
+                onClick={confirmDeleteNotebook}
+              >
+                {deleting ? "Deleting..." : "Delete notebook"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -4,9 +4,9 @@ import {
   Plus,
   Clock3,
   Library,
-  Settings,
   UserRound
 } from "lucide-react";
+
 import "../../styles/Sidebar.css";
 
 const Sidebar = ({ onCreateNotebook, activeView, onViewChange }) => {
@@ -52,11 +52,6 @@ const Sidebar = ({ onCreateNotebook, activeView, onViewChange }) => {
       </nav>
 
       <div className="sidebar-bottom">
-        <button className="nav-link">
-          <Settings size={19} />
-          <span>Settings</span>
-        </button>
-
         <div className="sidebar-profile">
           <div className="profile-avatar">
             <UserRound size={19} />

@@ -19,7 +19,7 @@ load_dotenv()
 from app.api.routes.documents import router as documents_router
 from app.api.routes.notebooks import router as notebooks_router
 from app.api.routes.chat import router as chat_router
-
+from app.core.paths import VECTOR_STORE_DIR
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,7 +32,7 @@ async def lifespan(app: FastAPI):
 
         app.state.vector_store = VectorStore(
         collection_name="pdf_documents",
-        persist_directory="../data/vector_store"
+        persist_directory=str(VECTOR_STORE_DIR)
         )
 
         app.state.embedding_pipeline = EmbeddingPipeline()

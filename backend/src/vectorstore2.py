@@ -2,7 +2,7 @@ import os
 import uuid
 import chromadb
 import numpy as np
-
+from pathlib import Path
 from typing import List, Any, Optional
 
 class VectorStore:
@@ -10,7 +10,7 @@ class VectorStore:
     def __init__(
             self,
             collection_name="pdf_documents",
-            persist_directory="../data/vector_store"
+            persist_directory=str(Path(__file__).resolve().parents[1]/"data"/"vector_store")
     ):
         self.collection_name=collection_name
         self.persist_directory = persist_directory
@@ -122,8 +122,7 @@ class VectorStore:
         if top_k <= 0:
             raise ValueError("top_k must be greater than zero.")
 
-        if self.collection.count() == 0:
-            return []
+       
 
         query_embedding = np.asarray(
             query_embedding, dtype="float32"
@@ -135,17 +134,11 @@ class VectorStore:
         if query_embedding.ndim != 2 or query_embedding.shape[0] != 1:
             raise ValueError("Query must contain exactly one embedding.")
 
-        if notebook_id is not None:
-            matching_count = len(self.collection.get(where={"notebook_id": notebook_id}, include=[])["ids"])
-        else:
-            matching_count = self.collection.count()
-
-        if matching_count == 0:
-            return []
+        
         
         query_params = {
             "query_embeddings": query_embedding.tolist(),
-            "n_results": min(top_k, matching_count),
+            "n_results": top_k,
             "include": ["documents", "metadatas", "distances"]
         }
 
@@ -158,6 +151,8 @@ class VectorStore:
         **query_params
         )
 
+        if not results.get("ids") or not results["ids"][0]:                               
+            return []  
         retrieved_docs = []
 
         documents = results["documents"][0]

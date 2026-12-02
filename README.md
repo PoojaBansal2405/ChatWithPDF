@@ -246,7 +246,7 @@ Create a `.env` file inside the `backend/` directory.
 Add the following configuration:
 
 ```env
-groq_api_key=your_groq_api_key
+GROQ_API_KEY=your_groq_api_key
 MONGODB_URI=your_mongodb_connection_string
 MONGODB_DB=your_database_name
 ```

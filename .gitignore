@@ -17,4 +17,5 @@ __pycache__/
 # IDE files
 .vscode/
 
-data/vector_store/
+backend/data/vector_store/
+backend/data/uploads/

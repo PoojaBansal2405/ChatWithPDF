@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, Sparkles, MessageSquare } from "lucide-react";
+import { Trash2, Sparkles, MessageSquare } from "lucide-react";
 
 import MessageBubble from "./MessageBubble";
 import ChatInput from "./ChatInput";
@@ -14,6 +14,7 @@ const ChatPanel = ({ notebookId, notebookTitle, onSourceClick }) => {
   const [messages, setMessages] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [sending, setSending] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [error, setError] = useState("");
 
   const messagesEndRef = useRef(null);
@@ -69,7 +70,7 @@ const ChatPanel = ({ notebookId, notebookTitle, onSourceClick }) => {
 
   // Send question to FastAPI
   const handleSend = async (question) => {
-    if (!question.trim() || sending) return;
+    if (!question.trim() || sending || clearing) return;
 
     const userMessage = {
       id: `user-${Date.now()}`,
@@ -105,6 +106,29 @@ const ChatPanel = ({ notebookId, notebookTitle, onSourceClick }) => {
     }
   };
 
+  // Clear persisted chat history for this notebook
+  const handleClearChat = async () => {
+    if (messages.length === 0 || sending || clearing) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to clear this chat history? Your uploaded sources will not be affected."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setClearing(true);
+      setError("");
+
+      await chatService.clearChatHistory(notebookId);
+      setMessages([]);
+    } catch (err) {
+      setError(getApiError(err));
+    } finally {
+      setClearing(false);
+    }
+  };
+
   return (
     <section className="chat-panel">
       <header className="chat-header">
@@ -119,11 +143,12 @@ const ChatPanel = ({ notebookId, notebookTitle, onSourceClick }) => {
         <button
           className="new-chat-btn"
           type="button"
-          disabled
-          title="This notebook has one persistent conversation"
+          onClick={handleClearChat}
+          disabled={loadingHistory || messages.length === 0 || sending || clearing}
+          title="Clear conversation history"
         >
-          <Plus size={16} />
-          New chat
+          <Trash2 size={16} />
+          {clearing ? "Clearing..." : "Clear chat"}
         </button>
       </header>
 
@@ -151,7 +176,7 @@ const ChatPanel = ({ notebookId, notebookTitle, onSourceClick }) => {
                 onClick={() =>
                   handleSend("Summarize the main ideas in my sources.")
                 }
-                disabled={sending}
+                disabled={sending || clearing}
               >
                 <Sparkles size={15} />
                 Summarize my sources
@@ -162,7 +187,7 @@ const ChatPanel = ({ notebookId, notebookTitle, onSourceClick }) => {
                 onClick={() =>
                   handleSend("What are the most important concepts?")
                 }
-                disabled={sending}
+                disabled={sending || clearing}
               >
                 <MessageSquare size={15} />
                 Find important concepts
@@ -197,7 +222,7 @@ const ChatPanel = ({ notebookId, notebookTitle, onSourceClick }) => {
       <div className="chat-input-area">
         <ChatInput
           onSend={handleSend}
-          disabled={sending || loadingHistory}
+          disabled={sending || clearing || loadingHistory}
         />
 
         <p>
